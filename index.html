@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>你是一個一個 — 你的專屬 AI 前輩</title>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --bg:      oklch(97% 0.018 70);
+      --surface: oklch(99% 0.008 70);
+      --fg:      oklch(22% 0.02 50);
+      --muted:   oklch(50% 0.018 50);
+      --border:  oklch(90% 0.014 70);
+      --accent:  oklch(64% 0.13 28);
+
+      --font-display: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+      --font-body:    'Söhne', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --radius: 16px;
+      --max-width: 1100px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      padding: 24px 0;
+      z-index: 100;
+      background: color-mix(in oklch, var(--bg), transparent 20%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--fg);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 0 80px;
+      overflow: hidden;
+    }
+    #hero-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.6;
+    }
+    .hero-content {
+      max-width: 680px;
+    }
+    .hero h1 {
+      font-size: clamp(3rem, 8vw, 5rem);
+      margin-bottom: 24px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      font-size: 1.4rem;
+      color: var(--muted);
+      margin-bottom: 40px;
+      max-width: 520px;
+    }
+    .cta-button {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      padding: 16px 32px;
+      border-radius: var(--radius);
+      text-decoration: none;
+      font-weight: 500;
+      transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .cta-button:hover {
+      transform: scale(1.05);
+    }
+
+    /* Section defaults */
+    section {
+      padding: 120px 0;
+    }
+    .section-label {
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: block;
+    }
+    
+    /* Founder Section */
+    .founder {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .founder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .founder-image {
+      aspect-ratio: 1;
+      background: var(--bg);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .founder-image::after {
+      content: "HCI + CS";
+      font-family: var(--font-display);
+      font-size: 4rem;
+      opacity: 0.1;
+      font-style: italic;
+    }
+    .founder h2 {
+      font-size: 2.5rem;
+      margin-bottom: 24px;
+    }
+    .founder p {
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    /* Target Customer */
+    .audience {
+      text-align: center;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .audience h2 {
+      font-size: 2.8rem;
+      margin-bottom: 32px;
+    }
+    .audience-tag {
+      display: inline-block;
+      padding: 8px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 0.9rem;
+      margin: 4px;
+    }
+
+    /* Services */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 32px;
+      margin-top: 64px;
+    }
+    .service-card {
+      padding: 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: border-color 0.3s ease;
+    }
+    .service-card:hover {
+      border-color: var(--accent);
+    }
+    .service-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+    }
+    .service-card p {
+      color: var(--muted);
+    }
+
+    /* Form */
+    .form-container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: var(--surface);
+      padding: 48px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .form-group {
+      margin-bottom: 24px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 1rem;
+      transition: border-color 0.2s ease;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .submit-btn {
+      width: 100%;
+      background: var(--fg);
+      color: white;
+      padding: 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .submit-btn:hover {
+      opacity: 0.9;
+    }
+
+    /* Success state */
+    .success-message {
+      text-align: center;
+      padding: 40px 0;
+    }
+    .success-message h2 {
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+
+    /* Tweaks */
+    #tweaks {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      z-index: 1000;
+      font-size: 12px;
+    }
+    .tweak-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 768px) {
+      .founder-grid { grid-template-columns: 1fr; gap: 40px; }
+      .hero h1 { font-size: 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="container nav-inner">
+      <a href="#" class="logo">你是一個一個</a>
+      <a href="#form" class="cta-button" style="padding: 10px 20px; font-size: 0.9rem;">預約諮詢</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="container">
+      <div class="hero-content">
+        <span class="section-label">你的專屬 AI 前輩</span>
+        <h1>陪伴新人成長，而不是取代思考。</h1>
+        <p>結合 HCI 心智模型與多 Agent 自動化架構，為技術團隊打造無縫的互動式 Onboarding 體驗。</p>
+        <a href="#founder" class="cta-button">了解故事</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="founder" class="founder">
+    <div class="container founder-grid">
+      <div class="founder-image"></div>
+      <div>
+        <span class="section-label">創辦人故事</span>
+        <h2>「第四視角」的人機協作哲學</h2>
+        <p>身為具備資工硬底子與 HCI 專業的跨領域人才，我看到了 AI 時代寫程式成本趨近於零的趨勢。</p>
+        <p>我的優勢在於結合 CS 的系統架構力與 HCI 的心智模型建立。我不只會用極低成本開發系統，更懂如何設計「人機協作」的最佳體驗。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="audience container">
+    <span class="section-label">目標客群</span>
+    <h2>為混亂中的團隊找回秩序</h2>
+    <p style="margin-bottom: 32px; color: var(--muted); font-size: 1.2rem;">專為苦於內部系統龐雜、新人報到認知負荷極高的工程與技術團隊設計。</p>
+    <div>
+      <span class="audience-tag">剛入職的新進工程師</span>
+      <span class="audience-tag">面臨 Legacy Code 挑戰的團隊</span>
+      <span class="audience-tag">需要自動化 Onboarding 的技術主管</span>
+      <span class="audience-tag">致力於人機協作實驗的先驅</span>
+    </div>
+  </section>
+
+  <section class="services container">
+    <span class="section-label">具體服務</span>
+    <h2 style="text-align: center;">HCI 診斷 + AI Agent 系統導入</h2>
+    <div class="services-grid">
+      <div class="service-card">
+        <h3>HCI 體驗診斷</h3>
+        <p>分析現有系統與手冊的認知負荷，揪出新人最常卡關的「心智黑洞」，重新設計互動節奏。</p>
+      </div>
+      <div class="service-card">
+        <h3>互動式 Onboarding 系統</h3>
+        <p>無縫整合 Slack 或 IDE。當新人遇到問題時，動態生成視覺化流程圖與關卡清單，即時教學。</p>
+      </div>
+      <div class="service-card">
+        <h3>AI 陪練員 (Sparring Partner)</h3>
+        <p>不只是直接給答案。透過「刻意摩擦 (Elicitation)」引導新人思考，在實作中真正習得技術精髓。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="form" class="container">
+    <div id="root"></div>
+  </section>
+
+  <div id="tweaks">
+    <div class="tweak-row">
+      <span>強調色</span>
+      <input type="color" id="accent-tweak" value="#D97757">
+    </div>
+    <div class="tweak-row">
+      <span>圓角大小</span>
+      <input type="range" id="radius-tweak" min="0" max="40" value="16">
+    </div>
+  </div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const RegistrationForm = () => {
+      const [submitted, setSubmitted] = useState(false);
+      const [loading, setLoading] = useState(false);
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        setLoading(true);
+        setTimeout(() => {
+          setSubmitted(true);
+          setLoading(false);
+        }, 1200);
+      };
+
+      if (submitted) {
+        return (
+          <div className="success-message">
+            <div style={{ fontSize: '4rem', marginBottom: '1rem' }}>✨</div>
+            <h2>報名成功！</h2>
+            <p>我們的「AI 前輩」正在分析您的需求，我們將在 24 小時內與您聯繫。</p>
+            <button 
+              onClick={() => setSubmitted(false)}
+              style={{ marginTop: '24px', background: 'none', border: '1px solid var(--border)', padding: '8px 16px', borderRadius: '8px', cursor: 'pointer' }}
+            >
+              重新填寫
+            </button>
+          </div>
+        );
+      }
+
+      return (
+        <div className="form-container">
+          <h2 style={{ textAlign: 'center', marginBottom: '8px' }}>預約一場人機協作實驗</h2>
+          <p style={{ textAlign: 'center', color: 'var(--muted)', marginBottom: '32px', fontSize: '0.9rem' }}>留下聯繫資訊，讓我們為您的團隊建立專屬心智模型。</p>
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>您的姓名</label>
+              <input type="text" placeholder="例如：林小明" required />
+            </div>
+            <div className="form-group">
+              <label>公司電子郵件</label>
+              <input type="email" placeholder="name@company.com" required />
+            </div>
+            <div className="form-group">
+              <label>團隊規模</label>
+              <select style={{ width: '100%', padding: '12px', borderRadius: '8px', background: 'var(--bg)', border: '1px solid var(--border)' }}>
+                <option>1-10 人</option>
+                <option>11-50 人</option>
+                <option>51-200 人</option>
+                <option>200+ 人</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label>目前的 Onboarding 痛點</label>
+              <textarea rows="4" placeholder="例如：新人剛來面對 Legacy code 很痛苦、文檔過時..." required></textarea>
+            </div>
+            <button type="submit" className="submit-btn" disabled={loading}>
+              {loading ? '送出中...' : '提交申請'}
+            </button>
+          </form>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<RegistrationForm />);
+  </script>
+
+  <script>
+    // Canvas Hero Background
+    const canvas = document.getElementById('hero-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+
+    const resize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.size = Math.random() * 40 + 20;
+        this.speedX = Math.random() * 0.5 - 0.25;
+        this.speedY = Math.random() * 0.5 - 0.25;
+        this.opacity = Math.random() * 0.5;
+        this.color = Math.random() > 0.5 ? 'var(--accent)' : 'var(--border)';
+        this.sides = Math.floor(Math.random() * 3) + 3; // Triangles to Pentagons
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+          this.reset();
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        const angle = (Math.PI * 2) / this.sides;
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.moveTo(this.size, 0);
+        for (let i = 1; i < this.sides; i++) {
+          ctx.lineTo(this.size * Math.cos(angle * i), this.size * Math.sin(angle * i));
+        }
+        ctx.closePath();
+        ctx.fillStyle = this.color;
+        ctx.globalAlpha = this.opacity;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < 20; i++) particles.push(new Particle());
+
+    const animate = () => {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animate);
+    };
+    animate();
+
+    // Tweaks Interactivity
+    const accentTweak = document.getElementById('accent-tweak');
+    const radiusTweak = document.getElementById('radius-tweak');
+
+    accentTweak.addEventListener('input', (e) => {
+      document.documentElement.style.setProperty('--accent', e.target.value);
+    });
+    radiusTweak.addEventListener('input', (e) => {
+      document.documentElement.style.setProperty('--radius', e.target.value + 'px');
+    });
+
+    // Smooth Scroll
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+          behavior: 'smooth'
+        });
+      });
+    });
+  </script>
+</body>
+</html>
